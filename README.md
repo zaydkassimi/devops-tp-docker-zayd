@@ -30,6 +30,28 @@ Arrêter le projet :
 docker compose down
 ```
 
+## Résultat
+
+L'application tourne dans Docker, avec sa base PostgreSQL. Voici ce que ça donne :
+
+### La page de l'application
+
+![Page d'accueil de l'application de Zayd](capture-app-docker.png)
+
+La page d'accueil sur http://localhost:5000 : le message de bienvenue et "Base de données connectée", donc l'application communique bien avec PostgreSQL.
+
+### Les conteneurs en cours d'exécution
+
+![Conteneurs en cours d'exécution](capture-docker-ps.png)
+
+Le résultat de `docker compose ps` : les deux conteneurs tournent, `zayd-app` et `zayd-db`, avec la base en état healthy.
+
+### Les images Docker
+
+![Images Docker](capture-docker-images.png)
+
+Le résultat de `docker images` : l'image de l'application construite à partir du Dockerfile (`devops-tp-docker-zayd-zayd-app`, 222 Mo) et l'image `postgres:15-alpine` de la base de données.
+
 ## Auteur
 
 Zayd Kassimi
