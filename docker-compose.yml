@@ -1,0 +1,41 @@
+services:
+  zayd-app:
+    build: .
+    container_name: zayd-app
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=zayd-db
+      - DB_NAME=zayddb
+      - DB_USER=zayd
+      - DB_PASSWORD=zayd
+    depends_on:
+      zayd-db:
+        condition: service_healthy
+    networks:
+      - zayd-network
+
+  zayd-db:
+    image: postgres:15-alpine
+    container_name: zayd-db
+    environment:
+      - POSTGRES_USER=zayd
+      - POSTGRES_PASSWORD=zayd
+      - POSTGRES_DB=zayddb
+    ports:
+      - "5432:5432"
+    volumes:
+      - zayd-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zayd -d zayddb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - zayd-network
+
+volumes:
+  zayd-db-data:
+
+networks:
+  zayd-network:
