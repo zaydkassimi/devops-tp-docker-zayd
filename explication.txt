@@ -1,0 +1,49 @@
+TP DevOps Docker - Explication
+Zayd Kassimi
+
+1. Le projet
+-----------
+J'ai cree une application web en Python (Flask) qui affiche un message de
+bienvenue et verifie sa connexion a une base de donnees PostgreSQL.
+L'application et la base de donnees tournent chacune dans un conteneur
+Docker, lancees ensemble avec Docker Compose.
+
+2. Les fichiers
+---------------
+- app.py : le code Python de l'application. Deux routes : "/" qui affiche
+  la page d'accueil et l'etat de la connexion a la base, et "/health"
+  qui renvoie OK si la base repond.
+- requirements.txt : les dependances Python, Flask et psycopg2 (le
+  connecteur PostgreSQL pour Python).
+- Dockerfile : construit l'image de l'application. Il part de
+  python:3.11-slim (Linux leger avec Python installe), definit /app comme
+  dossier de travail, installe les dependances, copie app.py, expose le
+  port 5000 et demarre l'application avec "python app.py".
+- docker-compose.yml : definit les deux services. Le service "zayd-app"
+  construit l'image a partir du Dockerfile et expose le port 5000. Le
+  service "zayd-db" utilise l'image postgres:15-alpine, avec la base
+  "zayddb", l'utilisateur "zayd", un volume pour garder les donnees et un
+  healthcheck (pg_isready) pour que l'application ne demarre que quand la
+  base est prete. Les deux services partagent le reseau "zayd-network".
+- README.md : presentation du projet et commandes pour le lancer.
+- .gitignore : fichiers Python a ne pas versionner.
+
+3. Les commandes
+-----------------
+- docker compose up --build -d : construit l'image et demarre les deux
+  conteneurs en arriere-plan.
+- docker compose ps : affiche les conteneurs qui tournent.
+- docker compose logs -f : affiche les logs des conteneurs.
+- curl http://localhost:5000 : teste l'application dans le navigateur
+  ou en ligne de commande.
+- docker compose down : arrete les conteneurs (les donnees sont gardees
+  dans le volume zayd-db-data).
+
+4. Ce que ca montre
+-------------------
+- L'image Docker est construite a partir d'un Dockerfile.
+- Docker Compose lance plusieurs services qui communiquent entre eux
+  par le nom du service (l'application se connecte a l'hote "zayd-db").
+- Le healthcheck evite que l'application demarre avant la base.
+- Le volume garde les donnees de la base meme si le conteneur est
+  supprime.
